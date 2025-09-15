@@ -1,0 +1,84 @@
+groups:
+  - name: app_alerts
+    rules:
+    - alert: AppCrashAlert
+      expr: up{job="my_app"} == 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "App has crashed or is down"
+        description: "The Node.js application has been down for more than 5 minutes."
+      
+    - alert: HighErrorRate
+      expr: rate(http_requests_total{job="my_app", status_code=~"5.."}[5m]) > 0.1
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High error rate detected"
+        description: "The application is experiencing an elevated 5xx error rate for the past 5 minutes."
+
+    - alert: HighMemoryUsage
+      expr: process_resident_memory_bytes{job="node"} > 500000000
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High memory usage detected"
+        description: "The memory usage of the application exceeded 500MB for the past 2 minutes."
+
+    - alert: HighCPUUsage
+      expr: rate(node_cpu_seconds_total{mode!="idle", job="node"}[2m]) > 0.85
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High CPU usage detected"
+        description: "The CPU usage of the application has been above 85% for the past 2 minutes."
+
+    - alert: SlowRequestAlert
+      expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="my_app"}[5m])) > 1
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Slow request response detected"
+        description: "95% of requests took longer than 1 second to respond over the past 5 minutes."
+
+    - alert: HighDiskUsage
+      expr: node_filesystem_free_bytes{job="node", mountpoint="/"} / node_filesystem_size_bytes{job="node", mountpoint="/"} < 0.1
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Disk space usage is critical"
+        description: "Less than 10% of disk space is available on the root file system."
+
+    - alert: InstanceDown
+      expr: up{job="node"} == 0
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Application instance is down"
+        description: "No instance of the application is reporting to Prometheus for the past 5 minutes."
+
+    - alert: HighThreadCount
+      expr: process_threads{job="node"} > 500
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High thread count detected"
+        description: "The number of active threads for the application has exceeded 500."
+
+    - alert: LowDiskInodeAvailability
+      expr: node_filesystem_files_free{job="node"} / node_filesystem_files{job="node"} < 0.1
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Low disk inode availability"
+        description: "Less than 10% of disk inodes are available, which may lead to issues with file creation."
+

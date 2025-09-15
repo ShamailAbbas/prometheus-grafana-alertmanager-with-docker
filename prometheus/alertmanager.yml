@@ -1,0 +1,35 @@
+global:
+  slack_api_url: 'https://hooks.slack.com/services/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'
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'shamailabbas61@gmail.com'
+  smtp_auth_username: 'shamailabbas61@gmail.com'
+  smtp_auth_password: 'iret fddl pqml dgaa'
+  smtp_require_tls: true
+
+route:
+  group_by: ['alertname']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 1h
+  receiver: 'all-notifications'
+
+receivers:
+  - name: 'all-notifications'
+    slack_configs:
+      - channel: '#devops' # Change this to your Slack channel name
+        send_resolved: true
+        username: 'Alertmanager'
+        icon_emoji: ':warning:'
+        text: | 
+          *{{ .CommonLabels.alertname }}*  
+          *Severity:* {{ .CommonLabels.severity }}  
+          *Description:* {{ .CommonAnnotations.description }}  
+          *Instance:* {{ .CommonLabels.instance }}  
+
+    email_configs:
+      - to: 'shamaelabbas61@gmail.com'
+        from: 'shamailabbas61@gmail.com'
+        smarthost: 'smtp.gmail.com:587'
+        auth_username: 'shamailabbas61@gmail.com'
+        auth_password: 'iret fddl pqml dgaa'
+        send_resolved: true
